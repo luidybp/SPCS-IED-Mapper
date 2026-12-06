@@ -1,5 +1,6 @@
-﻿# Arquivos temporarios de compilacao do PyInstaller
+﻿# Arquivos temporarios e binarios de compilacao do PyInstaller
 build/
+dist/
 *.spec
 
 # Cache e bytecodes do Python

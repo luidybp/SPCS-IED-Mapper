@@ -7,19 +7,36 @@
 # --- Entradas Analógicas Padrão (EAs) ---
 EA_TC_FASES = "TC do Vão - Fases (IA, IB, IC)"
 EA_TC_NEUTRO = "TC de Neutro Físico / Bucha de Neutro ou Toroidal (Canal IN / IY)"
-EA_TP_FASES = "TP de Barra ou Linha - Fases (VA, VB, VC)"
+EA_TP_FASES = "TP Principal do Vão (Barra ou Linha) - Fases (VA, VB, VC)"
+EA_TP_SYNC = "TP de Sincronismo - Lado Oposto (Barra ou Linha - Canal VSync / VX)"
 
 # --- Entradas Digitais Padrão (BIs) ---
 BI_52AB = "Posição do Disjuntor Tripolar (52a e 52b)"
-BI_TP_FUSIVEL = "Estado do Disjuntor Secundário do TP / Fusível Atuado"
+BI_TP_FUSIVEL = "Estado do Disjuntor Secundário do TP Principal (Barra ou Linha) / Fusível Atuado"
+BI_TP_SYNC_FUSIVEL = "Estado do Disjuntor Secundário do TP de Sincronismo (Lado Oposto) / Fusível Atuado"
 BI_MOLA_SF6 = "Disjuntor Pronto: Mola Carregada e Pressão de SF6 Normal"
+BI_FECH_MANUAL = "Comando / Requisição de Fechamento Manual do Disjuntor (Local / Remoto / SCADA)"
+BI_85_RX = "Recepção de Sinal de Teleproteção (85 RX)"
+BI_86_STATUS = "Contato Auxiliar do Relé de Bloqueio (86a / 86b - Atuado / Normal)"
+BI_43_ERAC = "Chave de Habilitação / Desabilitação do ERAC (43-ERAC)"
+BI_43_79 = "Chave Seletora de Religamento (43-79)"
+BI_BFI = "Iniciação Externa de Falha de Disjuntor (BFI)"
+BI_DISCORDANCIA_POLOS = "Discordância de Polos Atuada (62PD)"
+
+# --- Entradas Digitais com TAG [Opcional] ---
+BI_BLOQ_EXT_OPC = "[Opcional] Bloqueio Externo por Chave ou Condição Lógica"
+BI_43_TERRA_OPC = "[Opcional] Chave de Bloqueio de Proteção de Neutro/Terra (43-50N/51N/67N)"
+BI_ZSI_RX_OPC = "[Opcional] Bloqueio Externo por Seletividade Lógica (Recepção ZSI)"
 
 # --- Saídas Digitais Físicas Padrão (BOs - Linhas/Alimentadores vs. Transformador) ---
 BO_TRIP_LINHA = "Disparo (Trip) nas Bobinas de Abertura 1 e 2 do Disjuntor"
 BO_TRIP_TR_AT = "Disparo (Trip) nas Bobinas de Abertura 1 e 2 do Disjuntor AT"
 BO_TRIP_TR_BT = "Disparo (Trip) nas Bobinas de Abertura 1 e 2 do Disjuntor BT"
+BO_FECH_DJ = "Comando de Fechamento do Disjuntor (Bobina de Fechamento 52-BC / 52-BFE)"
 BO_ACIONA_86 = "Acionamento do Relé de Bloqueio (86)"
 BO_BLOQUEIO_79 = "Bloqueio Definitivo do Religamento Automático (79 Lockout)"
+BO_85_TX = "Envio de Sinal de Teleproteção (85 TX)"
+BO_85_DTT_TX = "Envio de Transferência Direta de Disparo (85 DTT TX)"
 
 # --- Sinais com TAG [Opcional] (Separados no Excel) ---
 BO_PARTIDA_79_OPC = "[Opcional] Partida de Religamento Automático (Iniciação 79)"
@@ -45,13 +62,13 @@ ANSI_DATABASE = {
                 "bi": [
                     BI_52AB,
                     BI_TP_FUSIVEL + " [Bloqueia 21P por perda de potencial]",
-                    "Recepção de Sinal de Teleproteção (85 RX)",
+                    BI_85_RX,
                     "[Opcional] Bloqueio Externo por Oscilação de Potência (68 PSB)",
                     "[Opcional] Chave de Bloqueio da Função 21 (43-21)"
                 ],
                 "bo": [
                     BO_TRIP_LINHA,
-                    "Envio de Sinal de Teleproteção (85 TX)",
+                    BO_85_TX,
                     BO_PARTIDA_79_Z1_OPC,
                     BO_PARTIDA_50BF_LOG,
                     BO_ALARME_SCADA_LOG
@@ -59,20 +76,20 @@ ANSI_DATABASE = {
             },
             "21N / 21G (Distância de Terra)": {
                 "ea": [
-                    EA_TC_FASES + " + Corrente de Sequência Zero (3I0 / IN) para compensação de terra (k0)",
+                    EA_TC_FASES + " [Utiliza também 3I0 / IN para compensação de terra (k0)]",
                     EA_TP_FASES,
-                    "TC do Circuito Paralelo (3I0m) [Opcional: apenas para compensação mútua em linhas duplas]"
+                    "[Opcional] TC do Circuito Paralelo (3I0m) [Apenas para compensação mútua em linhas duplas]"
                 ],
                 "bi": [
                     BI_52AB,
                     BI_TP_FUSIVEL + " [Bloqueia 21N/21G por perda de potencial]",
-                    "Recepção de Sinal de Teleproteção (85 RX)",
+                    BI_85_RX,
                     "[Opcional] Bloqueio Externo por Oscilação de Potência (68 PSB)",
                     "[Opcional] Chave de Bloqueio da Função 21 (43-21)"
                 ],
                 "bo": [
                     BO_TRIP_LINHA,
-                    "Envio de Sinal de Teleproteção (85 TX)",
+                    BO_85_TX,
                     BO_PARTIDA_79_Z1_OPC,
                     BO_PARTIDA_50BF_LOG,
                     BO_ALARME_SCADA_LOG
@@ -85,7 +102,7 @@ ANSI_DATABASE = {
                 ],
                 "bi": [
                     BI_52AB + " [Detecta linha fora de serviço antes do fechamento]",
-                    "Comando de Fechamento Manual do Disjuntor (Ativa janela temporal de SOTF)"
+                    BI_FECH_MANUAL + " [Ativa janela temporal de SOTF]"
                 ],
                 "bo": [
                     BO_TRIP_LINHA,
@@ -107,7 +124,7 @@ ANSI_DATABASE = {
                 "bi": [
                     BI_52AB,
                     BI_TP_FUSIVEL + " [Bloqueia função 24 em caso de falha no TP]",
-                    "[Opcional] Bloqueio Externo por Chave ou Condição Lógica da Função 24"
+                    BI_BLOQ_EXT_OPC + " [Função 24]"
                 ],
                 "bo": [
                     "Alarme de Sobreexcitação V/Hz - 1º Estágio",
@@ -126,14 +143,14 @@ ANSI_DATABASE = {
         "subfuncoes": {
             "25 (Verificação de Sincronismo e Barra/Linha Viva/Morta)": {
                 "ea": [
-                    "TP Lado 1 / Barra (VA, VB, VC ou VAB)",
-                    "TP Lado 2 / Linha - Canal de Sincronismo (VSync / VX) [Atenção: verificar conflito físico do 4º canal de tensão caso haja 59N em Delta Aberto no mesmo IED]"
+                    EA_TP_FASES + " [Lado 1 / Referência Principal do Vão (Barra ou Linha)]",
+                    EA_TP_SYNC + " [Lado 2 para comparação de sincronismo; verificar conflito físico do 4º canal de tensão caso haja 59N em Delta Aberto no mesmo IED]"
                 ],
                 "bi": [
-                    "Requisição de Fechamento Manual do Disjuntor (Local / Remoto / SCADA)",
+                    BI_FECH_MANUAL,
                     "Requisição de Fechamento pelo Religador Automático (79)",
-                    "Estado do Disjuntor Secundário do TP de Barra / Fusível Atuado [Bloqueia permissão por Barra Morta]",
-                    "Estado do Disjuntor Secundário do TP de Linha / Fusível Atuado [Bloqueia permissão por Linha Morta]",
+                    BI_TP_FUSIVEL + " [Bloqueia permissão por Barra/Linha Morta no Lado 1]",
+                    BI_TP_SYNC_FUSIVEL + " [Bloqueia permissão por Barra/Linha Morta no Lado 2]",
                     "[Opcional] Chave de Bypass de Sincronismo (43-25)"
                 ],
                 "bo": [
@@ -155,7 +172,6 @@ ANSI_DATABASE = {
                     "[Opcional] Alarme de Falha do Monitor de Temperatura (Autodiagnóstico)"
                 ],
                 "bo": [
-                    # Nota de revisão: Confirmar padrão de BOs com o Patrick
                     "Comando de Energização de Ventilação Forçada do Transformador",
                     BO_TRIP_TR_AT,
                     BO_TRIP_TR_BT,
@@ -177,7 +193,7 @@ ANSI_DATABASE = {
                 "bi": [
                     BI_TP_FUSIVEL + " [Obrigatório para bloquear o 27 e impedir trip falso ao desarmar o disjuntor secundário do TP]",
                     BI_52AB + " [Opcional: inibe atuação com o vão propositalmente desenergizado]",
-                    "[Opcional] Bloqueio Externo por Chave ou Condição Lógica da Função 27"
+                    BI_BLOQ_EXT_OPC + " [Função 27]"
                 ],
                 "bo": [
                     BO_TRIP_LINHA,
@@ -215,7 +231,7 @@ ANSI_DATABASE = {
     },
     "32": {
         "nome": "Relé direcional de potência",
-        "descricao": "Opera quando o fluxo de potência ativa (W) ou reativa (VAr) ultrapassa um limiar em uma direção específica (ex: proteção contra motorização/potência reversa em geradores ou controle de fluxo em interligações). [Nota: Confirmar padrão de BOs com o Patrick]",
+        "descricao": "Opera quando o fluxo de potência ativa (W) ou reativa (VAr) ultrapassa um limiar em uma direção específica (ex: proteção contra motorização/potência reversa em geradores ou controle de fluxo em interligações).",
         "subfuncoes": {
             "32P / 32Q (Direcional de Potência Ativa / Reativa)": {
                 "ea": [
@@ -225,10 +241,9 @@ ANSI_DATABASE = {
                 "bi": [
                     BI_52AB,
                     BI_TP_FUSIVEL + " [Bloqueia elemento 32 por perda de potencial]",
-                    "[Opcional] Bloqueio Externo por Chave ou Condição Lógica da Função 32"
+                    BI_BLOQ_EXT_OPC + " [Função 32]"
                 ],
                 "bo": [
-                    # Nota de revisão: Confirmar com o Patrick as BOs desta função
                     BO_TRIP_LINHA,
                     BO_ALARME_SCADA_LOG
                 ]
@@ -262,7 +277,7 @@ ANSI_DATABASE = {
                 ],
                 "bi": [
                     BI_52AB,
-                    "[Opcional] Bloqueio Externo por Chave ou Condição Lógica da Função 46"
+                    BI_BLOQ_EXT_OPC + " [Função 46]"
                 ],
                 "bo": [
                     BO_TRIP_LINHA,
@@ -281,7 +296,7 @@ ANSI_DATABASE = {
                 ],
                 "bi": [
                     BI_TP_FUSIVEL + " [Bloqueia elemento 47 para evitar atuação indevida]",
-                    "[Opcional] Bloqueio Externo por Chave ou Condição Lógica da Função 47"
+                    BI_BLOQ_EXT_OPC + " [Função 47]"
                 ],
                 "bo": [
                     "Bloqueio de Fechamento do Disjuntor (52) por Inversão de Sequência de Fase",
@@ -318,19 +333,19 @@ ANSI_DATABASE = {
     },
     "50": {
         "nome": "Relé de sobrecorrente instantâneo",
-        "descricao": "Opera sem atraso intencional (ou com tempo definido curto) para faltas severas. ATENÇÃO À NOMENCLATURA DE TERRA: Na SEL, 'N' é Neutro Medido (IN) e 'G' é Residual Calculado (3I0). Na SIEMENS/IEC é o inverso: '50N' é Residual Calculado (3I0) e '50G/50Ns' é o Neutro Medido. [Nota: Confirmar com o Patrick o uso da BO de Envio de Bloqueio de Seletividade Lógica ZSI]",
+        "descricao": "Opera sem atraso intencional (ou com tempo definido curto) para faltas severas. ATENÇÃO À NOMENCLATURA DE TERRA: Na SEL, 'N' é Neutro Medido (IN) e 'G' é Residual Calculado (3I0). Na SIEMENS/IEC é o inverso: '50N' é Residual Calculado (3I0) e '50G/50Ns' é o Neutro Medido.",
         "subfuncoes": {
             "50P / 50L (Sobrecorrente Instantânea de Fase)": {
                 "ea": [
                     EA_TC_FASES + " [Não utiliza TC de Neutro]"
                 ],
                 "bi": [
-                    "[Opcional] Bloqueio Externo por Seletividade Lógica (Recepção ZSI dos relés a jusante)",
-                    "[Opcional] Bloqueio Externo por Chave ou Grupo de Ajuste Alternativo"
+                    BI_ZSI_RX_OPC + " [Recepção dos relés a jusante - Fase]",
+                    BI_BLOQ_EXT_OPC + " [Função 50P ou Grupo de Ajuste Alternativo]"
                 ],
                 "bo": [
                     BO_TRIP_LINHA,
-                    "Envio de Sinal de Bloqueio de Seletividade Lógica (ZSI para relé a montante) [Confirmar com o Patrick]",
+                    "Envio de Sinal de Bloqueio de Seletividade Lógica (ZSI para relé a montante)",
                     BO_PARTIDA_79_OPC,
                     BO_PICKUP_LOG,
                     BO_PARTIDA_50BF_LOG,
@@ -342,8 +357,8 @@ ANSI_DATABASE = {
                     EA_TC_NEUTRO + " [Medição física direta no 4º canal de corrente; não requer TCs de fase para este elemento]"
                 ],
                 "bi": [
-                    "[Opcional] Chave de Bloqueio de Proteção de Neutro/Terra (43-50N/51N)",
-                    "[Opcional] Bloqueio Externo por Seletividade Lógica de Terra (ZSI)"
+                    BI_43_TERRA_OPC,
+                    BI_ZSI_RX_OPC + " [Recepção dos relés a jusante - Terra]"
                 ],
                 "bo": [
                     BO_TRIP_LINHA,
@@ -358,7 +373,7 @@ ANSI_DATABASE = {
                     EA_TC_FASES + " [O IED calcula 3I0 = IA + IB + IC internamente ou no retorno comum; não requer TC separado na bucha de neutro]"
                 ],
                 "bi": [
-                    "[Opcional] Chave de Bloqueio de Proteção de Neutro/Terra (43-50N/51N)"
+                    BI_43_TERRA_OPC
                 ],
                 "bo": [
                     BO_TRIP_LINHA,
@@ -373,7 +388,7 @@ ANSI_DATABASE = {
                     EA_TC_FASES + " [Calculado internamente pelo IED para faltas assimétricas]"
                 ],
                 "bi": [
-                    "[Opcional] Bloqueio Externo por Chave ou Condição Lógica da Função 50Q"
+                    BI_BLOQ_EXT_OPC + " [Função 50Q]"
                 ],
                 "bo": [
                     BO_TRIP_LINHA,
@@ -387,14 +402,14 @@ ANSI_DATABASE = {
                     EA_TC_FASES + " [Detecção de corrente subsistente após comando de Trip]"
                 ],
                 "bi": [
-                    "Iniciação Externa de Falha de Disjuntor (BFI - Recebe sinal de Trip de outros relés de proteção do vão)",
+                    BI_BFI + " [Recebe sinal de Trip de outros relés de proteção do vão]",
                     BI_52AB + " [Supervisão para falhas mecânicas em trips sem corrente elevada, como 63, 49 e 59]"
                 ],
                 "bo": [
                     "Re-Trip 50BF (1º Estágio instantâneo ou < 50 ms: novo comando nas Bobinas 1 e 2 do próprio disjuntor)",
                     "Disparo 50BF (2º Estágio ~100 a 250 ms: aciona Relé de Bloqueio 86BF para abrir disjuntores adjacentes da barra)",
                     "Sinal de Bloqueio",
-                    "Envio de Transferência Direta de Disparo (85 DTT TX) para abrir o terminal remoto",
+                    BO_85_DTT_TX + " [Para abrir o terminal remoto]",
                     BO_ALARME_SCADA_LOG
                 ]
             },
@@ -423,7 +438,7 @@ ANSI_DATABASE = {
                     EA_TC_FASES + " [Não utiliza TC de Neutro]"
                 ],
                 "bi": [
-                    "[Opcional] Bloqueio Externo por Chave ou Condição Lógica da Função 51P"
+                    BI_BLOQ_EXT_OPC + " [Função 51P]"
                 ],
                 "bo": [
                     BO_TRIP_LINHA,
@@ -438,7 +453,7 @@ ANSI_DATABASE = {
                     EA_TC_NEUTRO
                 ],
                 "bi": [
-                    "[Opcional] Chave de Bloqueio de Proteção de Neutro/Terra (43-50N/51N)"
+                    BI_43_TERRA_OPC
                 ],
                 "bo": [
                     BO_TRIP_LINHA,
@@ -453,7 +468,7 @@ ANSI_DATABASE = {
                     EA_TC_FASES + " [Calcula 3I0 = IA + IB + IC internamente; não exige TC de neutro separado]"
                 ],
                 "bi": [
-                    "[Opcional] Chave de Bloqueio de Proteção de Neutro/Terra (43-50N/51N)"
+                    BI_43_TERRA_OPC
                 ],
                 "bo": [
                     BO_TRIP_LINHA,
@@ -468,7 +483,7 @@ ANSI_DATABASE = {
                     EA_TC_FASES
                 ],
                 "bi": [
-                    "[Opcional] Bloqueio Externo por Chave ou Condição Lógica da Função 51Q"
+                    BI_BLOQ_EXT_OPC + " [Função 51Q]"
                 ],
                 "bo": [
                     BO_TRIP_LINHA,
@@ -506,11 +521,11 @@ ANSI_DATABASE = {
                     "Baixa Pressão de Gás SF6 - 1º Estágio (Alarme)",
                     "Baixa Pressão de Gás SF6 - 2º Estágio (Bloqueio de Operação de Abertura e Fechamento)",
                     "Chave Local/Remoto do Pátio em Posição Remoto (Permissão de comando pelo SPCS)",
-                    "Relé de Bloqueio Desarmado (86 Normal - Permissão de Fechamento)",
-                    "Discordância de Polos Atuada (Em disjuntores de comando monopolar)"
+                    BI_86_STATUS + " [Permissão de fechamento com 86 normal/reposto]",
+                    BI_DISCORDANCIA_POLOS + " [Em disjuntores de comando monopolar]"
                 ],
                 "bo": [
-                    "Comando de Fechamento do Disjuntor (Bobina de Fechamento 52-BC / 52-BFE)",
+                    BO_FECH_DJ,
                     "Comando de Abertura Operacional do Disjuntor (52-BA)",
                     BO_TRIP_LINHA,
                     BO_ALARME_SCADA_LOG
@@ -528,11 +543,11 @@ ANSI_DATABASE = {
                 ],
                 "bi": [
                     BI_52AB,
-                    "[Opcional] Bloqueio Externo por Chave ou Condição Lógica da Função 59P"
+                    BI_BLOQ_EXT_OPC + " [Função 59P]"
                 ],
                 "bo": [
                     BO_TRIP_LINHA,
-                    "[Opcional] Envio de Transferência Direta de Disparo (85 DTT TX) [Comum em LTs longas por Efeito Ferranti]",
+                    "[Opcional] " + BO_85_DTT_TX + " [Comum em LTs longas por Efeito Ferranti]",
                     BO_BLOQUEIO_79,
                     BO_ALARME_SCADA_LOG
                 ]
@@ -543,7 +558,7 @@ ANSI_DATABASE = {
                 ],
                 "bi": [
                     "Estado do Disjuntor Secundário do TP em Delta Aberto / Fusível Atuado",
-                    "[Opcional] Bloqueio Externo por Chave ou Condição Lógica da Função 59N"
+                    BI_BLOQ_EXT_OPC + " [Função 59N]"
                 ],
                 "bo": [
                     BO_TRIP_LINHA,
@@ -667,7 +682,7 @@ ANSI_DATABASE = {
                     "TC de Aterramento da Cuba/Tanque do Transformador (1 TC dedicado no cabo de aterramento do tanque à malha)"
                 ],
                 "bi": [
-                    "[Opcional] Bloqueio Externo por Chave ou Condição Lógica da Função 64"
+                    BI_BLOQ_EXT_OPC + " [Função 64]"
                 ],
                 "bo": [
                     BO_TRIP_TR_AT,
@@ -690,11 +705,11 @@ ANSI_DATABASE = {
                 ],
                 "bi": [
                     BI_TP_FUSIVEL + " [Bloqueia o 67P ou converte para 50P/51P não-direcional conforme filosofia]",
-                    "Recepção de Sinal de Teleproteção (85 RX)"
+                    BI_85_RX
                 ],
                 "bo": [
                     BO_TRIP_LINHA,
-                    "Envio de Sinal de Teleproteção (85 TX)",
+                    BO_85_TX,
                     BO_PARTIDA_79_OPC,
                     BO_PICKUP_LOG,
                     BO_PARTIDA_50BF_LOG,
@@ -704,15 +719,15 @@ ANSI_DATABASE = {
             "Neutro Medido [SEL: 67N | SIEMENS: 67G / 67Ns] (Operação por Canal IN)": {
                 "ea": [
                     EA_TC_NEUTRO + " [Corrente de operação]",
-                    "Grandeza de Polarização: TP para Tensão Residual (3V0) E/OU TC de Bucha de Neutro do Transformador (IPOL)"
+                    EA_TP_FASES + " [Polarização por tensão residual 3V0 calculada; opcionalmente pode utilizar TC de bucha de neutro IPOL]"
                 ],
                 "bi": [
                     BI_TP_FUSIVEL,
-                    "[Opcional] Chave de Bloqueio de Proteção de Neutro/Terra (43-67N)"
+                    BI_43_TERRA_OPC
                 ],
                 "bo": [
                     BO_TRIP_LINHA,
-                    "Envio de Sinal de Teleproteção (85 TX)",
+                    BO_85_TX,
                     BO_PARTIDA_79_OPC,
                     BO_PICKUP_LOG,
                     BO_PARTIDA_50BF_LOG,
@@ -726,11 +741,11 @@ ANSI_DATABASE = {
                 ],
                 "bi": [
                     BI_TP_FUSIVEL,
-                    "[Opcional] Chave de Bloqueio de Proteção de Neutro/Terra (43-67N)"
+                    BI_43_TERRA_OPC
                 ],
                 "bo": [
                     BO_TRIP_LINHA,
-                    "Envio de Sinal de Teleproteção (85 TX)",
+                    BO_85_TX,
                     BO_PARTIDA_79_OPC,
                     BO_PICKUP_LOG,
                     BO_PARTIDA_50BF_LOG,
@@ -747,7 +762,7 @@ ANSI_DATABASE = {
                 ],
                 "bo": [
                     BO_TRIP_LINHA,
-                    "Envio de Sinal de Teleproteção (85 TX)",
+                    BO_85_TX,
                     BO_PICKUP_LOG,
                     BO_PARTIDA_50BF_LOG,
                     BO_ALARME_SCADA_LOG
@@ -836,7 +851,7 @@ ANSI_DATABASE = {
                 ],
                 "bi": [
                     BI_TP_FUSIVEL,
-                    "[Opcional] Bloqueio Externo por Chave ou Condição Lógica da Função 78"
+                    BI_BLOQ_EXT_OPC + " [Função 78]"
                 ],
                 "bo": [
                     BO_TRIP_LINHA,
@@ -855,12 +870,12 @@ ANSI_DATABASE = {
                 "bi": [
                     BI_52AB,
                     BI_MOLA_SF6,
-                    "Chave Seletora de Religamento (43-79: Religamento em Serviço / Fora de Serviço)",
+                    BI_43_79 + " [Religamento em Serviço / Fora de Serviço]",
                     "Partida Externa de Religamento (79RI - Quando a proteção principal está em outro IED)",
                     "[Opcional] Bloqueio Externo do Religamento (79DTL / Drive-to-Lockout: Atuação de 86, 50BF, Abertura Manual, Z2/Z3, ERAC 81U)"
                 ],
                 "bo": [
-                    "Comando de Fechamento Automático do Disjuntor (Bobina de Fechamento 52-BC / 52-BFE, supervisionado pelo 25)",
+                    BO_FECH_DJ + " [Fechamento automático supervisionado pelo 25]",
                     BO_ALARME_SCADA_LOG
                 ]
             },
@@ -869,9 +884,9 @@ ANSI_DATABASE = {
                 "bi": [
                     "Posição Individual dos Polos do Disjuntor: Fase A (52a_A/52b_A), Fase B (52a_B/52b_B) e Fase C (52a_C/52b_C)",
                     BI_MOLA_SF6,
-                    "Chave Seletora de Modo do Religamento (43-79: Monopolar / Tripolar / Monopolar+Tripolar / Desligado)",
+                    BI_43_79 + " [Modo: Monopolar / Tripolar / Monopolar+Tripolar / Desligado]",
                     "Partida Seletiva por Fase (Trip Monopolar Fase A, B ou C vindo do 21 / 87L)",
-                    "Discordância de Polos Atuada (62PD) / Falta Evolutiva ou Polifásica (Força Trip Tripolar e Lockout)"
+                    BI_DISCORDANCIA_POLOS + " [Falta evolutiva ou polifásica: força Trip Tripolar e Lockout]"
                 ],
                 "bo": [
                     "Comando de Fechamento Individual por Polo: Bobina de Fechamento Polo A (52-BC_A), Polo B (52-BC_B) e Polo C (52-BC_C)",
@@ -891,7 +906,7 @@ ANSI_DATABASE = {
                 ],
                 "bi": [
                     BI_TP_FUSIVEL + " [Nota: internamente o 81 também é supervisionado por subtensão 27B81]",
-                    "Chave de Habilitação / Desabilitação do ERAC (43-ERAC)",
+                    BI_43_ERAC,
                     BI_52AB
                 ],
                 "bo": [
@@ -919,7 +934,7 @@ ANSI_DATABASE = {
                 ],
                 "bi": [
                     BI_TP_FUSIVEL,
-                    "Chave de Habilitação do Estágio df/dt (43-ERAC)"
+                    BI_43_ERAC + " [Habilita estágio df/dt / ROCOF]"
                 ],
                 "bo": [
                     BO_TRIP_LINHA,
@@ -936,12 +951,12 @@ ANSI_DATABASE = {
             "85 POTT / PUTT (Comparação Direcional Permissiva por Sobrealcance / Subalcance)": {
                 "ea": [],
                 "bi": [
-                    "Recepção de Permissão de Teleproteção (85 RX - acelera o disparo de 21 Zona 2 ou 67N Direto)",
+                    BI_85_RX + " [Permissão: acelera o disparo de 21 Zona 2 ou 67N Direto]",
                     "Alarme de Falha / Perda do Canal de Teleproteção (85 Channel Fail)",
                     "Chave de Teleproteção em Serviço / Fora de Serviço (43-85)"
                 ],
                 "bo": [
-                    "Transmissão de Permissão de Teleproteção (85 TX - acionado por partida de Zona 1 no PUTT ou Zona 2 / 67N Direto no POTT)",
+                    BO_85_TX + " [Permissão: acionado por partida de Zona 1 no PUTT ou Zona 2 / 67N Direto no POTT]",
                     "Eco / Weak Infeed Trip (Retransmissão de permissão quando o terminal local tem disjuntor aberto ou fonte fraca)",
                     BO_ALARME_SCADA_LOG
                 ]
@@ -949,12 +964,12 @@ ANSI_DATABASE = {
             "85 DCB (Comparação Direcional por Bloqueio)": {
                 "ea": [],
                 "bi": [
-                    "Recepção de Sinal de Bloqueio (85 RX - BLOQUEIA o disparo da Zona 2 sobrealcançada e do 67N Direto para faltas externas)",
+                    BI_85_RX + " [Bloqueio: inibe o disparo da Zona 2 sobrealcançada e do 67N Direto para faltas externas]",
                     "Alarme de Falha / Perda do Canal de Teleproteção (85 Channel Fail)",
                     "Chave de Teleproteção em Serviço / Fora de Serviço (43-85)"
                 ],
                 "bo": [
-                    "Transmissão de Sinal de Bloqueio (85 TX - acionado pela Zona Reversa 21-Z3R ou 67N Reverso ao detectar falta atrás do terminal local)",
+                    BO_85_TX + " [Bloqueio: acionado pela Zona Reversa 21-Z3R ou 67N Reverso ao detectar falta atrás do terminal local]",
                     BO_ALARME_SCADA_LOG
                 ]
             },
@@ -967,7 +982,7 @@ ANSI_DATABASE = {
                 "bo": [
                     BO_TRIP_LINHA,
                     BO_BLOQUEIO_79,
-                    "Envio de Transferência Direta de Disparo (85 DTT TX - acionado por 50BF, 59, 87R/Reator)",
+                    BO_85_DTT_TX + " [Acionado por 50BF, 59, 87R/Reator]",
                     BO_PARTIDA_50BF_LOG,
                     BO_ALARME_SCADA_LOG
                 ]
@@ -981,7 +996,7 @@ ANSI_DATABASE = {
             "86 (Relé de Bloqueio Físico / Lockout)": {
                 "ea": [],
                 "bi": [
-                    "Contato Auxiliar do Relé 86 (86a / 86b) conectado à BI do IED para indicar 'Relé 86 Atuado' e bloquear 79/fechamento",
+                    BI_86_STATUS + " [Conectado à BI do IED para indicar 'Relé 86 Atuado' e bloquear 79/fechamento]",
                     "[Opcional] Supervisão da Bobina do Relé 86"
                 ],
                 "bo": [
@@ -1038,13 +1053,13 @@ ANSI_DATABASE = {
                 "bi": [
                     "Posição de todas as Chaves Seccionadoras Seletoras de Barra (89-1a/b, 89-2a/b) para a lógica dinâmica de Réplica/Imagem de Barras",
                     BI_52AB + " [Disjuntores dos vãos e interligação]",
-                    "Iniciação Externa de Falha de Disjuntor (BFI de cada vão, caso o 50BF seja processado no 87B)",
+                    BI_BFI + " [De cada vão, caso o 50BF seja processado no 87B]",
                     "[Opcional] Chave de Bloqueio da Diferencial de Barras (43-87B)"
                 ],
                 "bo": [
                     BO_ACIONA_86,
                     BO_BLOQUEIO_79,
-                    "Envio de Transferência Direta de Disparo (85 DTT TX) para terminais remotos",
+                    BO_85_DTT_TX + " [Para terminais remotos]",
                     BO_ALARME_SCADA_LOG
                 ]
             },

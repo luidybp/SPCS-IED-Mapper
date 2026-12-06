@@ -10,17 +10,93 @@ import csv
 # Importa o dicionário de funções do módulo funcoes_ansi.py
 from funcoes_ansi import ANSI_DATABASE
 
+APP_BUILD = "Build 3.1"
+APP_DATA = "05/12/2026"
+APP_CSV_PADRAO = "Mapa_IO_SPCS_Build_3_1.csv"
+
+# Perfis rápidos de vão para pré-seleção no Consolidador (Aba 2)
+PERFIS_VAO = {
+    "LT": [
+        ("21", "21P (Distância de Fase)"),
+        ("21", "21N / 21G (Distância de Terra)"),
+        ("21", "SOTF (Fechamento sob Falta - Switch Onto Fault)"),
+        ("25", "25 (Verificação de Sincronismo e Barra/Linha Viva/Morta)"),
+        ("27", "27 (Subtensão de Fase CA)"),
+        ("50", "50P / 50L (Sobrecorrente Instantânea de Fase)"),
+        ("50", "50BF (Proteção contra Falha de Disjuntor - Breaker Failure)"),
+        ("51", "51P / 51L (Sobrecorrente Temporizada de Fase)"),
+        ("59", "59P (Sobretensão de Fase / Fase-Fase)"),
+        ("60", "60 (Supervisão de Perda de Potencial do TP / Fusível Atuado)"),
+        ("67", "67P (Sobrecorrente Direcional de Fase)"),
+        ("68", "68 (Bloqueio de Distância por Oscilação de Potência - PSB)"),
+        ("79", "79T (Religamento Automático Tripolar)"),
+        ("85", "85 POTT / PUTT (Comparação Direcional Permissiva por Sobrealcance / Subalcance)"),
+        ("85", "85 DTT (Transferência Direta de Disparo - Direct Transfer Trip)"),
+        ("87", "87L (Diferencial Longitudinal de Linha)"),
+    ],
+    "Alimentador": [
+        ("25", "25 (Verificação de Sincronismo e Barra/Linha Viva/Morta)"),
+        ("27", "27 (Subtensão de Fase CA)"),
+        ("46", "46 (Desequilíbrio de Corrente / Sequência Negativa I2 / Cabo Partido)"),
+        ("50", "50P / 50L (Sobrecorrente Instantânea de Fase)"),
+        ("50", "Residual Calculado 3I0 [SEL: 50G | SIEMENS: 50N] (Soma IA+IB+IC)"),
+        ("50", "50Q (Sobrecorrente Instantânea de Sequência Negativa - 3I2)"),
+        ("51", "51P / 51L (Sobrecorrente Temporizada de Fase)"),
+        ("51", "Residual Calculado 3I0 [SEL: 51G | SIEMENS: 51N] (Soma IA+IB+IC)"),
+        ("51", "51Q (Sobrecorrente Temporizada de Sequência Negativa - 3I2)"),
+        ("59", "59P (Sobretensão de Fase / Fase-Fase)"),
+        ("59", "59G (Sobretensão Residual Calculada - 3V0)"),
+        ("60", "60 (Supervisão de Perda de Potencial do TP / Fusível Atuado)"),
+        ("67", "67P (Sobrecorrente Direcional de Fase)"),
+        ("67", "Residual Calculado 3I0 [SEL: 67G | SIEMENS: 67N] (Operação por IA+IB+IC)"),
+        ("79", "79T (Religamento Automático Tripolar)"),
+        ("81", "81U (Subfrequência - Esquema Regional de Alívio de Carga / ERAC)"),
+        ("81", "81R (Taxa de Variação de Frequência - df/dt / ROCOF)"),
+    ],
+    "Transformador": [
+        ("24", "24 (Sobreexcitação Volts/Hertz - V/Hz)"),
+        ("26", "26 (Temperatura do Óleo por Contato Seco)"),
+        ("49", "49 Externo / 49RTD (Imagem Térmica dos Enrolamentos do TR - ex: SEL-2414)"),
+        ("50", "50P / 50L (Sobrecorrente Instantânea de Fase)"),
+        ("50", "Neutro Medido [SEL: 50N | SIEMENS: 50G / 50Ns] (Canal IN Físico)"),
+        ("51", "51P / 51L (Sobrecorrente Temporizada de Fase)"),
+        ("51", "Neutro Medido [SEL: 51N | SIEMENS: 51G / 51Ns] (Canal IN Físico)"),
+        ("63", "63B (Relé Buchholz de Transformador / Reator)"),
+        ("63", "63PS / 63VS (Pressão Súbita 63SP / Válvula de Alívio de Pressão 63PR / 63OLTC)"),
+        ("64", "64T / 51C (Proteção de Tanque / Cuba / Carcaça de Transformador)"),
+        ("71", "71 (Nível de Óleo de Transformador / Reator)"),
+        ("86", "86 (Relé de Bloqueio Físico / Lockout)"),
+        ("87", "87T (Diferencial Percentual de Transformador)"),
+        ("87", "87N / REF (Diferencial de Terra Restrita de Transformador)"),
+        ("90", "90 (Regulador Automático de Tensão / Controle de Tap OLTC)"),
+    ],
+    "BCU": [
+        ("25", "25 (Verificação de Sincronismo e Barra/Linha Viva/Morta)"),
+        ("27", "27CC (Supervisão de Subtensão de Alimentação CC)"),
+        ("30", "30 (Anunciador de Alarmes / Sinalização de Painel)"),
+        ("43", "43 (Chave Seletora de Comando / Função)"),
+        ("52", "52 (Comando e Supervisão de Disjuntor CA)"),
+        ("72", "72 (Supervisão de Minidisjuntores CC do Painel)"),
+        ("74", "74TC / TCS (Supervisão do Circuito de Disparo - Bobinas 1 e 2)"),
+        ("79", "79T (Religamento Automático Tripolar)"),
+        ("86", "86 (Relé de Bloqueio Físico / Lockout)"),
+        ("89", "89 / 57 (Comando e Intertravamento de Seccionadora e Chave de Aterramento)"),
+    ],
+}
+
 
 class SPCSApp(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("SPCS IED Mapper — Mapeamento de EAs, BIs e BOs (Build 3.0)")
+        self.title(f"SPCS IED Mapper — Mapeamento de EAs, BIs e BOs ({APP_BUILD})")
         self.geometry("1240x760")
         self.minsize(1000, 640)
         self.configure(bg="#1e1e2e")
 
         self._configurar_estilo()
         self.checkbox_vars = {}
+        self.checkbox_widgets = []
+        self._after_copiar_id = None
 
         # Barra de Cabeçalho Superior
         frame_header_top = ttk.Frame(self)
@@ -32,7 +108,7 @@ class SPCSApp(tk.Tk):
         ).pack(side=tk.LEFT)
         ttk.Label(
             frame_header_top,
-            text="Build 3.0 — 23/10/2026",
+            text=f"{APP_BUILD} — {APP_DATA}",
             style="Build.TLabel"
         ).pack(side=tk.RIGHT)
 
@@ -54,7 +130,7 @@ class SPCSApp(tk.Tk):
         frame_footer.pack(fill=tk.X, side=tk.BOTTOM)
         lbl_footer_esq = tk.Label(
             frame_footer,
-            text="  SPCS IED Mapper | Build 3.0 (23/10/2026)",
+            text=f"  SPCS IED Mapper | {APP_BUILD} ({APP_DATA})",
             bg="#181825",
             fg="#a6adc8",
             font=("Segoe UI", 9)
@@ -88,6 +164,8 @@ class SPCSApp(tk.Tk):
         style.map("TNotebook.Tab", background=[("selected", accent)], foreground=[("selected", "#ffffff")])
         style.configure("Accent.TButton", background=accent, foreground="#ffffff", font=("Segoe UI", 10, "bold"), padding=6)
         style.map("Accent.TButton", background=[("active", "#357abd")])
+        style.configure("Preset.TButton", background="#343746", foreground="#8be9fd", font=("Segoe UI", 9, "bold"), padding=[8, 3])
+        style.map("Preset.TButton", background=[("active", accent)], foreground=[("active", "#ffffff")])
 
         # Estilo moderno e minimalista para as barras de rolagem (sem botões nas extremidades)
         style.layout(
@@ -296,7 +374,28 @@ class SPCSApp(tk.Tk):
             frame_check,
             text="Selecione os Itens do Workstatement:",
             style="Header.TLabel"
-        ).pack(anchor="w", padx=5, pady=5)
+        ).pack(anchor="w", padx=5, pady=(5, 2))
+
+        # Caixa de busca na lista de checkboxes da Aba 2
+        frame_busca_ws = ttk.Frame(frame_check)
+        frame_busca_ws.pack(fill=tk.X, padx=5, pady=(2, 4))
+        ttk.Label(frame_busca_ws, text="Filtrar:").pack(side=tk.LEFT, padx=(0, 5))
+        self.var_busca_ws = tk.StringVar()
+        self.var_busca_ws.trace_add("write", self._filtrar_checkboxes)
+        entry_busca_ws = ttk.Entry(frame_busca_ws, textvariable=self.var_busca_ws, font=("Segoe UI", 10))
+        entry_busca_ws.pack(side=tk.LEFT, fill=tk.X, expand=True)
+
+        # Barra de perfis rápidos de vão (presets)
+        frame_perfis = ttk.Frame(frame_check)
+        frame_perfis.pack(fill=tk.X, padx=5, pady=(0, 4))
+        ttk.Label(frame_perfis, text="Perfis:", font=("Segoe UI", 9, "bold")).pack(side=tk.LEFT, padx=(0, 5))
+        for nome_perfil in PERFIS_VAO.keys():
+            ttk.Button(
+                frame_perfis,
+                text=nome_perfil,
+                style="Preset.TButton",
+                command=lambda p=nome_perfil: self._aplicar_perfil(p)
+            ).pack(side=tk.LEFT, padx=2)
 
         self.canvas_chk = tk.Canvas(frame_check, bg="#282a36", highlightthickness=0)
         scroll_chk = ttk.Scrollbar(
@@ -325,6 +424,7 @@ class SPCSApp(tk.Tk):
         self.canvas_chk.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(5, 0), pady=5)
         scroll_chk.pack(side=tk.RIGHT, fill=tk.Y, padx=(2, 5), pady=5)
 
+        self.checkbox_widgets = []
         for codigo, dados in ANSI_DATABASE.items():
             lbl_cat = tk.Label(
                 self.frame_interno_chk,
@@ -338,6 +438,7 @@ class SPCSApp(tk.Tk):
             )
             lbl_cat.pack(fill=tk.X, padx=4, pady=(8, 2))
 
+            chks_categoria = []
             for nome_sub in dados["subfuncoes"].keys():
                 chave_unica = (codigo, nome_sub)
                 var = tk.BooleanVar(value=False)
@@ -356,6 +457,9 @@ class SPCSApp(tk.Tk):
                     anchor="w"
                 )
                 chk.pack(fill=tk.X, padx=14, pady=1)
+                chks_categoria.append((nome_sub, chk))
+
+            self.checkbox_widgets.append((codigo, dados, lbl_cat, chks_categoria))
 
         frame_res = ttk.Frame(paned)
         paned.add(frame_res, minsize=560)
@@ -363,9 +467,25 @@ class SPCSApp(tk.Tk):
         frame_topo_res = ttk.Frame(frame_res)
         frame_topo_res.pack(fill=tk.X, padx=10, pady=5)
 
-        ttk.Label(frame_topo_res, text="Lista Consolidada (Físicos / Opcionais / Lógicos)", style="Header.TLabel").pack(side=tk.LEFT)
+        ttk.Label(frame_topo_res, text="Lista Consolidada", style="Header.TLabel").pack(side=tk.LEFT)
         ttk.Button(frame_topo_res, text="Exportar CSV / Excel", style="Accent.TButton", command=self._exportar_csv).pack(side=tk.RIGHT, padx=4)
+        self.btn_copiar = ttk.Button(frame_topo_res, text="Copiar Resumo", style="Accent.TButton", command=self._copiar_resumo)
+        self.btn_copiar.pack(side=tk.RIGHT, padx=4)
         ttk.Button(frame_topo_res, text="Limpar Seleção", style="Accent.TButton", command=self._limpar_selecao).pack(side=tk.RIGHT, padx=4)
+
+        # Painel de contagem rápida de I/O no topo
+        frame_contadores = tk.Frame(frame_res, bg="#282a36", padx=10, pady=6)
+        frame_contadores.pack(fill=tk.X, padx=10, pady=(0, 4))
+
+        self.lbl_cnt_sel = tk.Label(frame_contadores, text="Funções: 0", bg="#343746", fg="#f8f8f2", font=("Segoe UI", 9, "bold"), padx=10, pady=3)
+        self.lbl_cnt_ea = tk.Label(frame_contadores, text="EAs: 0", bg="#343746", fg="#8be9fd", font=("Segoe UI", 9, "bold"), padx=10, pady=3)
+        self.lbl_cnt_bi = tk.Label(frame_contadores, text="BIs: 0", bg="#343746", fg="#50fa7b", font=("Segoe UI", 9, "bold"), padx=10, pady=3)
+        self.lbl_cnt_bo = tk.Label(frame_contadores, text="BOs: 0", bg="#343746", fg="#ffb86c", font=("Segoe UI", 9, "bold"), padx=10, pady=3)
+        self.lbl_cnt_opc = tk.Label(frame_contadores, text="Opcionais: 0", bg="#343746", fg="#f1fa8c", font=("Segoe UI", 9, "bold"), padx=10, pady=3)
+        self.lbl_cnt_log = tk.Label(frame_contadores, text="Lógicos: 0", bg="#343746", fg="#bd93f9", font=("Segoe UI", 9, "bold"), padx=10, pady=3)
+
+        for lbl_cnt in (self.lbl_cnt_sel, self.lbl_cnt_ea, self.lbl_cnt_bi, self.lbl_cnt_bo, self.lbl_cnt_opc, self.lbl_cnt_log):
+            lbl_cnt.pack(side=tk.LEFT, padx=(0, 6))
 
         frame_txt_cons = ttk.Frame(frame_res)
         frame_txt_cons.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
@@ -396,6 +516,46 @@ class SPCSApp(tk.Tk):
     def _rolar_canvas_mousewheel(self, event):
         self.canvas_chk.yview_scroll(int(-1 * (event.delta / 120)), "units")
 
+    def _filtrar_checkboxes(self, *args):
+        filtro = self.var_busca_ws.get().lower().strip()
+
+        for codigo, dados, lbl_cat, chks_categoria in self.checkbox_widgets:
+            lbl_cat.pack_forget()
+            for _, chk in chks_categoria:
+                chk.pack_forget()
+
+            cat_bate = (
+                not filtro
+                or filtro in codigo.lower()
+                or filtro in dados["nome"].lower()
+            )
+
+            chks_visiveis = [
+                chk for nome_sub, chk in chks_categoria
+                if cat_bate or filtro in nome_sub.lower()
+            ]
+
+            if chks_visiveis:
+                lbl_cat.pack(fill=tk.X, padx=4, pady=(8, 2))
+                for chk in chks_visiveis:
+                    chk.pack(fill=tk.X, padx=14, pady=1)
+
+        self.canvas_chk.yview_moveto(0)
+
+    def _aplicar_perfil(self, nome_perfil):
+        chaves_perfil = set(PERFIS_VAO.get(nome_perfil, []))
+        for chave, var in self.checkbox_vars.items():
+            var.set(chave in chaves_perfil)
+        self._atualizar_consolidado()
+
+    def _atualizar_contadores(self, n_sel=0, n_ea=0, n_bi=0, n_bo=0, n_opc=0, n_log=0):
+        self.lbl_cnt_sel.config(text=f"Funções: {n_sel}")
+        self.lbl_cnt_ea.config(text=f"EAs: {n_ea}")
+        self.lbl_cnt_bi.config(text=f"BIs: {n_bi}")
+        self.lbl_cnt_bo.config(text=f"BOs: {n_bo}")
+        self.lbl_cnt_opc.config(text=f"Opcionais: {n_opc}")
+        self.lbl_cnt_log.config(text=f"Lógicos: {n_log}")
+
     @staticmethod
     def _extrair_chave_base_e_tag(texto_sinal):
         tag = "Físico"
@@ -408,10 +568,7 @@ class SPCSApp(tk.Tk):
             tag = "Lógico"
             texto_limpo = texto_limpo.replace("[Lógico]", "", 1).strip()
 
-        if "Iniciação 79" in texto_limpo and "[Somente em Zona 1" in texto_limpo:
-            chave_base = texto_limpo
-        else:
-            chave_base = texto_limpo.split(" [")[0].strip()
+        chave_base = texto_limpo.split(" [")[0].strip()
 
         return tag, chave_base
 
@@ -424,18 +581,24 @@ class SPCSApp(tk.Tk):
         return nome_sub.split(" (")[0].strip()
 
     @staticmethod
-    def _registrar_no_grupo(dicionario, chave_base, tipo_io, tag, cod, rotulo):
-        if chave_base not in dicionario:
-            dicionario[chave_base] = {
+    def _registrar_no_grupo(dicionario, chave_dict, sinal, tipo_io, tag, rotulo):
+        if chave_dict not in dicionario:
+            dicionario[chave_dict] = {
+                "sinal": sinal,
                 "tipo_io": tipo_io,
                 "tag": tag,
-                "codigos_ansi": [],
                 "subfuncoes": []
             }
-        if cod not in dicionario[chave_base]["codigos_ansi"]:
-            dicionario[chave_base]["codigos_ansi"].append(cod)
-        if rotulo not in dicionario[chave_base]["subfuncoes"]:
-            dicionario[chave_base]["subfuncoes"].append(rotulo)
+        if rotulo not in dicionario[chave_dict]["subfuncoes"]:
+            dicionario[chave_dict]["subfuncoes"].append(rotulo)
+
+    @staticmethod
+    def _prefixo_opcional(tipo_io):
+        if "EA" in tipo_io:
+            return "EA_OPC"
+        if "BI" in tipo_io:
+            return "BI_OPC"
+        return "BO_OPC"
 
     def _agrupar_sinais_selecionados(self, selecionadas):
         eas_fis, bis_fis, bos_fis = {}, {}, {}
@@ -448,25 +611,58 @@ class SPCSApp(tk.Tk):
 
             for item in sub_dados["ea"]:
                 tag, chave_base = self._extrair_chave_base_e_tag(item)
-                self._registrar_no_grupo(eas_fis, chave_base, "EA (Analógica)", tag, cod, rotulo)
+                if tag == "Opcional":
+                    self._registrar_no_grupo(
+                        itens_opcionais, ("EA (Analógica)", chave_base), chave_base, "EA (Analógica)", "Opcional", rotulo
+                    )
+                elif tag == "Lógico":
+                    self._registrar_no_grupo(
+                        itens_logicos, ("EA (Analógica)", chave_base), chave_base, "EA (Analógica)", "Lógico", rotulo
+                    )
+                else:
+                    self._registrar_no_grupo(eas_fis, chave_base, chave_base, "EA (Analógica)", "Físico", rotulo)
 
             for item in sub_dados["bi"]:
                 tag, chave_base = self._extrair_chave_base_e_tag(item)
                 if tag == "Opcional":
-                    self._registrar_no_grupo(itens_opcionais, chave_base, "BI (Entrada Digital)", "Opcional", cod, rotulo)
+                    self._registrar_no_grupo(
+                        itens_opcionais, ("BI (Entrada Digital)", chave_base), chave_base, "BI (Entrada Digital)", "Opcional", rotulo
+                    )
                 elif tag == "Lógico":
-                    self._registrar_no_grupo(itens_logicos, chave_base, "BI (Entrada Digital)", "Lógico", cod, rotulo)
+                    self._registrar_no_grupo(
+                        itens_logicos, ("BI (Entrada Digital)", chave_base), chave_base, "BI (Entrada Digital)", "Lógico", rotulo
+                    )
                 else:
-                    self._registrar_no_grupo(bis_fis, chave_base, "BI (Entrada Digital)", "Físico", cod, rotulo)
+                    self._registrar_no_grupo(bis_fis, chave_base, chave_base, "BI (Entrada Digital)", "Físico", rotulo)
 
             for item in sub_dados["bo"]:
                 tag, chave_base = self._extrair_chave_base_e_tag(item)
                 if tag == "Opcional":
-                    self._registrar_no_grupo(itens_opcionais, chave_base, "BO (Saída Digital)", "Opcional", cod, rotulo)
+                    self._registrar_no_grupo(
+                        itens_opcionais, ("BO (Saída Digital)", chave_base), chave_base, "BO (Saída Digital)", "Opcional", rotulo
+                    )
                 elif tag == "Lógico":
-                    self._registrar_no_grupo(itens_logicos, chave_base, "BO (Saída Digital)", "Lógico", cod, rotulo)
+                    self._registrar_no_grupo(
+                        itens_logicos, ("BO (Saída Digital)", chave_base), chave_base, "BO (Saída Digital)", "Lógico", rotulo
+                    )
                 else:
-                    self._registrar_no_grupo(bos_fis, chave_base, "BO (Saída Digital)", "Físico", cod, rotulo)
+                    self._registrar_no_grupo(bos_fis, chave_base, chave_base, "BO (Saída Digital)", "Físico", rotulo)
+
+        # Se um sinal já é exigido como Físico por alguma função selecionada,
+        # absorve as funções que o listavam como Opcional para evitar linhas duplicadas.
+        mapa_fisicos = {
+            "EA (Analógica)": eas_fis,
+            "BI (Entrada Digital)": bis_fis,
+            "BO (Saída Digital)": bos_fis
+        }
+        for chave_opc in list(itens_opcionais.keys()):
+            tipo_io, chave_base = chave_opc
+            destino_fis = mapa_fisicos[tipo_io]
+            if chave_base in destino_fis:
+                for rotulo in itens_opcionais[chave_opc]["subfuncoes"]:
+                    if rotulo not in destino_fis[chave_base]["subfuncoes"]:
+                        destino_fis[chave_base]["subfuncoes"].append(rotulo)
+                del itens_opcionais[chave_opc]
 
         return eas_fis, bis_fis, bos_fis, itens_opcionais, itens_logicos
 
@@ -477,15 +673,19 @@ class SPCSApp(tk.Tk):
         self.txt_consolidado.delete("1.0", tk.END)
 
         if not selecionadas:
+            self._atualizar_contadores()
             self.txt_consolidado.insert(
                 tk.END,
                 "Marque à esquerda os itens exigidos no Workstatement (ex: 21P, 50P, 51P, 79T)\n"
-                "para gerar a lista consolidada separada entre Sinais Físicos Principais, Itens [Opcional] e Itens [Lógico]."
+                "ou selecione um Perfil rápido (LT, Alimentador, Transformador, BCU) para gerar a lista consolidada."
             )
             self.txt_consolidado.config(state=tk.DISABLED)
             return
 
         eas_fis, bis_fis, bos_fis, opcionais, logicos = self._agrupar_sinais_selecionados(selecionadas)
+        self._atualizar_contadores(
+            len(selecionadas), len(eas_fis), len(bis_fis), len(bos_fis), len(opcionais), len(logicos)
+        )
         nomes_sel = [self._rotulo_curto_subfuncao(nome_sub) for _, nome_sub in selecionadas]
 
         cabecalho = (
@@ -521,11 +721,11 @@ class SPCSApp(tk.Tk):
         self.txt_consolidado.insert(tk.END, f"\n========================================================================\n")
         self.txt_consolidado.insert(tk.END, f"--- [4] ITENS COM TAG [Opcional] (Total: {len(opcionais)}) ---\n")
         if opcionais:
-            for idx, (sinal, info) in enumerate(opcionais.items(), 1):
-                prefixo = "BI_OPC" if "BI" in info["tipo_io"] else "BO_OPC"
+            for idx, info in enumerate(opcionais.values(), 1):
+                prefixo = self._prefixo_opcional(info["tipo_io"])
                 self.txt_consolidado.insert(
                     tk.END,
-                    f"  {prefixo}{idx:02d} [TAG: Opcional | {', '.join(info['subfuncoes'])}]: {sinal}\n"
+                    f"  {prefixo}{idx:02d} [TAG: Opcional | {', '.join(info['subfuncoes'])}]: {info['sinal']}\n"
                 )
         else:
             self.txt_consolidado.insert(tk.END, "  Nenhum item opcional associado.\n")
@@ -534,10 +734,10 @@ class SPCSApp(tk.Tk):
         self.txt_consolidado.insert(tk.END, f"\n========================================================================\n")
         self.txt_consolidado.insert(tk.END, f"--- [5] ITENS COM TAG [Lógico] (Total: {len(logicos)}) ---\n")
         if logicos:
-            for idx, (sinal, info) in enumerate(logicos.items(), 1):
+            for idx, info in enumerate(logicos.values(), 1):
                 self.txt_consolidado.insert(
                     tk.END,
-                    f"  LOG{idx:02d} [TAG: Lógico | {', '.join(info['subfuncoes'])}]: {sinal}\n"
+                    f"  LOG{idx:02d} [TAG: Lógico | {', '.join(info['subfuncoes'])}]: {info['sinal']}\n"
                 )
         else:
             self.txt_consolidado.insert(tk.END, "  Nenhum item lógico associado.\n")
@@ -549,6 +749,26 @@ class SPCSApp(tk.Tk):
             var.set(False)
         self._atualizar_consolidado()
 
+    def _copiar_resumo(self):
+        selecionadas = [chave for chave, var in self.checkbox_vars.items() if var.get()]
+        if not selecionadas:
+            messagebox.showwarning("Aviso", "Selecione pelo menos um item ANSI antes de copiar o resumo.")
+            return
+
+        conteudo = self.txt_consolidado.get("1.0", tk.END).strip()
+        self.clipboard_clear()
+        self.clipboard_append(conteudo)
+        self.update()
+
+        if self._after_copiar_id is not None:
+            self.after_cancel(self._after_copiar_id)
+        self.btn_copiar.config(text="Copiado ✓")
+        self._after_copiar_id = self.after(1800, self._restaurar_botao_copiar)
+
+    def _restaurar_botao_copiar(self):
+        self.btn_copiar.config(text="Copiar Resumo")
+        self._after_copiar_id = None
+
     def _exportar_csv(self):
         selecionadas = [chave for chave, var in self.checkbox_vars.items() if var.get()]
         if not selecionadas:
@@ -558,7 +778,7 @@ class SPCSApp(tk.Tk):
         caminho = filedialog.asksaveasfilename(
             defaultextension=".csv",
             filetypes=[("Arquivo CSV (Excel)", "*.csv"), ("Todos os arquivos", "*.*")],
-            initialfile="Mapa_IO_SPCS_Build_3_0.csv"
+            initialfile=APP_CSV_PADRAO
         )
         if not caminho:
             return
@@ -570,15 +790,14 @@ class SPCSApp(tk.Tk):
                 writer = csv.writer(f, delimiter=";")
 
                 # TABELA 1: ENTRADAS E SAÍDAS FÍSICAS PRINCIPAIS
-                writer.writerow(["=== 1. SINAIS FÍSICOS PRINCIPAIS (EAs, BIs e BOs) ===", "", "", "", "", ""])
-                writer.writerow(["CODIGO_IO", "TIPO_IO", "TAG", "FUNCOES_ANSI", "ITENS_ASSOCIADOS", "DESCRICAO_SINAL"])
+                writer.writerow(["=== 1. SINAIS FÍSICOS PRINCIPAIS (EAs, BIs e BOs) ===", "", "", "", ""])
+                writer.writerow(["CODIGO_IO", "TIPO_IO", "TAG", "FUNCAO", "DESCRICAO_SINAL"])
 
                 for idx, (sinal, info) in enumerate(eas_fis.items(), 1):
                     writer.writerow([
                         f"EA{idx:02d}",
                         info["tipo_io"],
                         "Físico",
-                        ", ".join(info["codigos_ansi"]),
                         ", ".join(info["subfuncoes"]),
                         sinal
                     ])
@@ -588,7 +807,6 @@ class SPCSApp(tk.Tk):
                         f"BI{idx:02d}",
                         info["tipo_io"],
                         "Físico",
-                        ", ".join(info["codigos_ansi"]),
                         ", ".join(info["subfuncoes"]),
                         sinal
                     ])
@@ -598,40 +816,37 @@ class SPCSApp(tk.Tk):
                         f"BO{idx:02d}",
                         info["tipo_io"],
                         "Físico",
-                        ", ".join(info["codigos_ansi"]),
                         ", ".join(info["subfuncoes"]),
                         sinal
                     ])
 
                 # TABELA 2: ITENS OPCIONAIS
                 writer.writerow([])
-                writer.writerow(["=== 2. ITENS OPCIONAIS (TAG: Opcional) ===", "", "", "", "", ""])
-                writer.writerow(["CODIGO_IO", "TIPO_IO", "TAG", "FUNCOES_ANSI", "ITENS_ASSOCIADOS", "DESCRICAO_SINAL"])
+                writer.writerow(["=== 2. ITENS OPCIONAIS (TAG: Opcional) ===", "", "", "", ""])
+                writer.writerow(["CODIGO_IO", "TIPO_IO", "TAG", "FUNCAO", "DESCRICAO_SINAL"])
 
-                for idx, (sinal, info) in enumerate(opcionais.items(), 1):
-                    prefixo = "BI_OPC" if "BI" in info["tipo_io"] else "BO_OPC"
+                for idx, info in enumerate(opcionais.values(), 1):
+                    prefixo = self._prefixo_opcional(info["tipo_io"])
                     writer.writerow([
                         f"{prefixo}{idx:02d}",
                         info["tipo_io"],
                         "Opcional",
-                        ", ".join(info["codigos_ansi"]),
                         ", ".join(info["subfuncoes"]),
-                        sinal
+                        info["sinal"]
                     ])
 
                 # TABELA 3: ITENS LÓGICOS
                 writer.writerow([])
-                writer.writerow(["=== 3. ITENS LÓGICOS (TAG: Lógico) ===", "", "", "", "", ""])
-                writer.writerow(["CODIGO_IO", "TIPO_IO", "TAG", "FUNCOES_ANSI", "ITENS_ASSOCIADOS", "DESCRICAO_SINAL"])
+                writer.writerow(["=== 3. ITENS LÓGICOS (TAG: Lógico) ===", "", "", "", ""])
+                writer.writerow(["CODIGO_IO", "TIPO_IO", "TAG", "FUNCAO", "DESCRICAO_SINAL"])
 
-                for idx, (sinal, info) in enumerate(logicos.items(), 1):
+                for idx, info in enumerate(logicos.values(), 1):
                     writer.writerow([
                         f"LOG{idx:02d}",
                         info["tipo_io"],
                         "Lógico",
-                        ", ".join(info["codigos_ansi"]),
                         ", ".join(info["subfuncoes"]),
-                        sinal
+                        info["sinal"]
                     ])
 
             messagebox.showinfo("Sucesso", f"Planilha exportada com seções separadas (Físicos, Opcionais e Lógicos) em:\n{caminho}")
